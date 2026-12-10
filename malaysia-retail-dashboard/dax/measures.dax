@@ -1,0 +1,95 @@
+// =====================================================================
+// DAX measures for the Malaysia Retail Trade dashboard
+// Create each one with: Modeling > New measure, paste ONE block, press Enter.
+// Put them all in the "_Measures" table (see the build guide, step 4).
+// =====================================================================
+
+// ---------- Core ----------
+Sales (RM mil) =
+SUM ( fact_trade[sales_rm_mil] )
+
+Sales LY =
+CALCULATE ( [Sales (RM mil)], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+// Blank for months DOSM has not published yet, so the line stops instead of dropping to -100%
+Sales YoY % =
+IF (
+    NOT ISBLANK ( [Sales (RM mil)] ),
+    DIVIDE ( [Sales (RM mil)] - [Sales LY], [Sales LY] )
+)
+
+// ---------- Year to date, up to the latest month DOSM has published ----------
+Latest Month No =
+MONTH ( CALCULATE ( MAX ( fact_trade[date] ), ALL ( fact_trade ) ) )
+
+Data Up To =
+"Data up to " & FORMAT ( CALCULATE ( MAX ( fact_trade[date] ), ALL ( fact_trade ) ), "mmm yyyy" )
+
+Sales YTD =
+VAR LastMonth = [Latest Month No]
+VAR Yr = MAX ( dim_date[year] )
+RETURN
+    CALCULATE (
+        [Sales (RM mil)],
+        REMOVEFILTERS ( dim_date ),
+        dim_date[year] = Yr,
+        dim_date[month_no] <= LastMonth
+    )
+
+Sales YTD LY =
+VAR LastMonth = [Latest Month No]
+VAR Yr = MAX ( dim_date[year] ) - 1
+RETURN
+    CALCULATE (
+        [Sales (RM mil)],
+        REMOVEFILTERS ( dim_date ),
+        dim_date[year] = Yr,
+        dim_date[month_no] <= LastMonth
+    )
+
+YTD YoY % =
+DIVIDE ( [Sales YTD] - [Sales YTD LY], [Sales YTD LY] )
+
+// ---------- Share of retail ----------
+Retail Sales (all groups) =
+CALCULATE ( [Sales (RM mil)], REMOVEFILTERS ( dim_group ), dim_group[sector] = "Retail" )
+
+Share of Retail % =
+DIVIDE ( [Sales (RM mil)], [Retail Sales (all groups)] )
+
+// ---------- Growth index: average monthly sales vs 2019 average (2019 = 100) ----------
+// Uses the monthly average so the partial current year compares fairly with full years.
+Sales Index 2019 Base =
+VAR Base =
+    CALCULATE ( [Sales (RM mil)], REMOVEFILTERS ( dim_date ), dim_date[year] = 2019 ) / 12
+VAR Months =
+    DISTINCTCOUNT ( fact_trade[date] )
+RETURN
+    DIVIDE ( DIVIDE ( [Sales (RM mil)], Months ), Base ) * 100
+
+Index - Sports & recreation =
+CALCULATE ( [Sales Index 2019 Base], dim_group[group] = 476 )
+
+Index - Clothing & footwear =
+CALCULATE ( [Sales Index 2019 Base], dim_group[group] = 477 )
+
+Index - Non-store retail =
+CALCULATE ( [Sales Index 2019 Base], dim_group[group] = 479 )
+
+Index - All retail =
+CALCULATE ( [Sales Index 2019 Base], REMOVEFILTERS ( dim_group ), dim_group[sector] = "Retail" )
+
+// ---------- Value vs volume (how much growth is price, how much is quantity) ----------
+// The volume index only makes sense for one group at a time, so it is blank otherwise.
+Volume Index =
+IF ( HASONEVALUE ( dim_group[group] ), AVERAGE ( fact_trade[volume_index] ) )
+
+Volume YoY % =
+VAR Cur = [Volume Index]
+VAR LY = CALCULATE ( [Volume Index], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+RETURN
+    DIVIDE ( Cur - LY, LY )
+
+// ---------- Formatting helper: highlight the sports-related groups in bar charts ----------
+Bar Colour =
+IF ( SELECTEDVALUE ( dim_group[focus] ) = "Sports-related", "#F47230", "#B8B8B8" )

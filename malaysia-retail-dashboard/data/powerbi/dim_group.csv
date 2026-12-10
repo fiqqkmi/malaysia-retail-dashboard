@@ -1,0 +1,21 @@
+group,group_name,short_name,sector,focus
+451,Sale of motor vehicles,Motor vehicles,Motor vehicles,Other
+452,Maintenance and repair of motor vehicles,Vehicle repair,Motor vehicles,Other
+453,Sale of motor vehicle parts and accessories,Vehicle parts,Motor vehicles,Other
+454,"Sale, maintenance and repair of motorcycles and related parts",Motorcycles,Motor vehicles,Other
+461,Wholesale on a fee or contract basis,Wholesale on fee/contract,Wholesale,Other
+462,Wholesale of agricultural raw materials and live animals,Agricultural wholesale,Wholesale,Other
+463,"Wholesale of food, beverages and tobacco",Food wholesale,Wholesale,Other
+464,Wholesale of household goods,Household goods wholesale,Wholesale,Other
+465,"Wholesale of machinery, equipment and supplies",Machinery wholesale,Wholesale,Other
+466,Other specialised wholesale,Other specialised wholesale,Wholesale,Other
+469,Non-specialised wholesale trade,Non-specialised wholesale,Wholesale,Other
+471,Retail sale in non-specialised stores,Department & general stores,Retail,Other
+472,"Retail sale of food, beverages and tobacco in specialised stores",Food & beverage stores,Retail,Other
+473,Retail sale of automotive fuel in specialised stores,Fuel stations,Retail,Other
+474,Retail sale of information and communications equipment in specialised stores,ICT equipment stores,Retail,Other
+475,Retail sale of other household equipment in specialised stores,Household equipment stores,Retail,Other
+476,Retail sale of cultural and recreation goods in specialised stores,Sports & recreation goods,Retail,Sports-related
+477,Retail sale of other goods in specialised stores,"Clothing, footwear & other goods",Retail,Sports-related
+478,Retail sale via stalls and markets,Stalls & markets,Retail,Other
+479,"Retail trade not in stores, stalls or markets",Non-store retail (incl. online),Retail,Online benchmark
